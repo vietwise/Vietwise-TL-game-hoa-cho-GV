@@ -12,6 +12,9 @@ import os
 import shutil
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from quan_ly_chu_app import QL_CSS, QL_HTML, QL_JS  # noqa: E402
+
 
 def anh_rong():
     import base64
@@ -295,7 +298,7 @@ JS = r'''
 </script>
 '''
 
-# ===== ĐĂNG KÝ THẦY CÔ + SỐ LIỆU SỬ DỤNG (gửi về Sổ Thầy Cô, app "Quản lý Game-học" ở quan-ly/) =====
+# ===== ĐĂNG KÝ THẦY CÔ + SỐ LIỆU SỬ DỤNG (gửi về Sổ Thầy Cô; chị xem ở khu Quản lý ẩn, quan_ly_chu_app.py) =====
 # Địa chỉ Apps Script lấy từ trường "so_thay_co" trong phien-ban.json. Chưa có trường đó thì
 # app không hiện phiếu và không gửi gì.
 DK_CSS = """
@@ -390,7 +393,7 @@ def dung(goi):
         return ('<img class="ti" src="data:image/webp;base64,%s" alt="">' % base64.b64encode(open(p, 'rb').read()).decode()) if os.path.exists(p) else ''
     s = thay(s, '<meta name="viewport" content="width=device-width, initial-scale=1">', HEAD)
     s = thay(s, '<title>Trợ lý Game-học: Phiếu giao việc cho Thầy Cô</title>', '<title>Trợ lý Game-học cho Thầy Cô</title>')
-    s = thay(s, '</style>\n</head>', CSS + DK_CSS + '</style>\n</head>')
+    s = thay(s, '</style>\n</head>', CSS + DK_CSS + QL_CSS + '</style>\n</head>')
     s = thay(s, '\n<header>', '\n' + BAR + '<header>')
     s = thay(s, '<span class="nobreak"><b>4-Cai-Skill/game-hoc-vietwise.zip</b></span> trong gói này.',
              '<a class="nobreak" href="tai-ve/game-hoc-vietwise.zip" download><b>game-hoc-vietwise.zip</b></a> (bấm để tải về máy).')
@@ -405,7 +408,7 @@ def dung(goi):
     s = thay(s, '          <li><span class="ic" aria-hidden="true">📽️</span>', '          <li><span class="ic" aria-hidden="true">📽️</span>')
     s = thay(s, '<section class="panel on" id="p-phieu" role="tabpanel" aria-labelledby="t-phieu">\n', '<section class="panel on" id="p-phieu" role="tabpanel" aria-labelledby="t-phieu">\n' + DK_MOI)
     s = thay(s, '\n</main>', TAB + DK + THE + '\n</main>')
-    s = thay(s, '</body>', JS + DK_JS + '</body>')
+    s = thay(s, '</body>', JS + DK_JS + QL_HTML + QL_JS + '</body>')
     open(REPO + '/index.html', 'w', encoding='utf-8').write(s)
 
     if os.path.isdir(REPO + '/choi-thu'):
