@@ -99,6 +99,7 @@ TG_CSS = '''
 #tg .tg-ket h3{margin:0 0 4px}
 #tg .tg-loi{background:#FFF0EE;border:1.5px solid #F3B8B0;border-radius:12px;padding:10px 12px;margin-top:12px;color:#8A1F11}
 #tg textarea{min-height:70px}
+#tg .tg-phi{background:#FEF6D9;border:1.5px solid #F7C52A;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14.5px}
 '''
 
 TG_HTML = '''
@@ -121,6 +122,7 @@ TG_HTML = '''
     <div class="tg-ket" id="tg-ket" hidden>
       <h3 id="tg-ten"></h3>
       <p style="margin:0 0 6px">Game đã lưu vào thẻ <b>Game của tôi</b>, mở được cả khi không có mạng. Thầy Cô xem lại trước khi chiếu, phím G bật Chế độ Thầy Cô.</p>
+      <p class="tg-phi" id="tg-phi" hidden></p>
       <div class="btns"><button class="btn" type="button" id="tg-mo">Mở game</button><a class="btn ghost" href="#tra-ket-qua" data-go="tra-ket-qua" id="tg-di">Game của tôi</a></div>
       <details class="them" id="tg-sua-hop" style="margin-top:10px"><summary><span><b>Nhờ Trợ lý sửa game này</b><small>Ghi điều muốn đổi, Trợ lý soạn lại và lưu thành bản mới.</small></span></summary>
         <textarea id="tg-sua" maxlength="1000" placeholder="Ví dụ: đổi tên nhân vật thành Minh; thêm một lựa chọn C; câu chữ nhẹ hơn cho lớp 3…"></textarea>
@@ -190,7 +192,7 @@ TG_JS = r'''
         $('tg-mo').onclick=function(){if(r.id!=null&&window.gamehocMoTep)window.gamehocMoTep(r.id);else{var w=window.open('','_blank');if(w){w.document.write(r.html);w.document.close()}}};
         setTimeout(function(){$('tg-chay').hidden=true;$('tg-ket').scrollIntoView({behavior:'smooth',block:'center'})},600)})}
   function gui(o,sua){if(dangChay)return;dangChay=true;baoLoi('');$('tg-chay').hidden=false;$('tg-tao').disabled=true;$('tg-sua-gui').disabled=true;
-    if(!sua)$('tg-ket').hidden=true;
+    if(!sua)$('tg-ket').hidden=true;$('tg-phi').hidden=true;
     trang(sua?'Đang gửi yêu cầu sửa…':'Đang gửi phiếu và ảnh…',4);var bd=Date.now(),daGame=false,loi='';
     var dem=setInterval(function(){var s=Math.round((Date.now()-bd)/1000);if(!daGame&&$('tg-trang').getAttribute('data-viet')!=='1'&&s>8)trang((sua?'Trợ lý đang đọc game và yêu cầu của Thầy Cô… ':'Trợ lý đang đọc trang sách và nghĩ tình huống… ')+s+' giây',Math.min(40,6+s/3))},1000);
     function ket(){clearInterval(dem);dangChay=false;$('tg-tao').disabled=false;$('tg-sua-gui').disabled=false;$('tg-trang').removeAttribute('data-viet')}
@@ -198,6 +200,7 @@ TG_JS = r'''
       if(j.con_lai!=null)hienCon(j.con_lai);
       if(j.buoc==='viet'){$('tg-trang').setAttribute('data-viet','1');trang('Trợ lý đang viết game… '+Math.round((Date.now()-bd)/1000)+' giây',Math.min(94,40+j.chu/150))}
       if(j.ok===false){loi=j.loi||'Chưa tạo được game.';if(j.tat||j.het)$('tg-tao').title=loi}
+      if(j.xong&&j.chi_phi_dong){var f=$('tg-phi');f.textContent='💛 Game này Vietwise tài trợ khoảng '+j.chi_phi_dong.toLocaleString('vi-VN')+' đồng ('+String(j.chi_phi_usd).replace('.',',')+' USD tiền Claude). Thầy Cô không phải trả gì.'+(j.thang_game?' Tháng này Vietwise đã tài trợ '+j.thang_game+' game cho Thầy Cô.':'');f.hidden=false}
       if(j.xong&&j.game){var e=kiem(j.game);if(e){loi='Trợ lý trả về game chưa đủ phần ('+e+'). Thầy Cô bấm tạo lại nhé.';return}daGame=j.game}}
     fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){
       if(!r.body||!r.body.getReader)return r.text().then(function(t){t.split('\n').forEach(dong1)});
