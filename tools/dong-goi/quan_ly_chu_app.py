@@ -7,8 +7,9 @@ Cách mở (không có nút nào hiện cho Thầy Cô):
 - Chạm 5 lần liền vào logo cuốn sách ở đầu app, hoặc mở địa chỉ app có đuôi #quan-ly.
 - Gõ mã quản lý (thuộc tính MA_QUAN_LY của Apps Script Sổ Thầy Cô). Mã được Apps Script kiểm
   trên máy chủ Google; sai mã thì không có dữ liệu nào về máy. Trang app không chứa dữ liệu Thầy Cô.
-- Đánh dấu "Nhớ trên máy này" thì máy của chị có thêm nút nhỏ "Quản lý" ở đầu app và mở thẳng.
-  Bấm "Khoá lại" để xoá mã và bản lưu trên máy.
+- Ô "Nhớ máy này" đánh dấu sẵn (chị chốt 11/12/2026: "chị là chủ nên mở app phiên bản chủ, không cần
+  nhập mã"). Gõ mã một lần trên mỗi máy của chị; từ đó mở app là vào thẳng bản chủ app, không hỏi mã.
+  Bấm "Về app" để xem bản Thầy Cô; nút nhỏ "Quản lý" ở đầu app để vào lại. "Khoá lại" xoá mã trên máy.
 
 dung_trang_dau.py chèn QL_CSS vào <style>, QL_HTML và QL_JS trước </body>.
 """
@@ -86,7 +87,7 @@ QL_HTML = """
   <p>Phần này chỉ dành cho người quản lý Vườn Game-học. Thầy Cô bấm Đóng để quay lại app.</p>
   <label for="ql-ma" style="display:block;font-weight:600;margin-bottom:4px">Mã quản lý</label>
   <input type="password" id="ql-ma" autocomplete="current-password" maxlength="200">
-  <label class="nho-may"><input type="checkbox" id="ql-nho"> Nhớ trên máy này (chỉ đánh dấu trên máy của mình)</label>
+  <label class="nho-may"><input type="checkbox" id="ql-nho" checked> Nhớ máy này: từ nay mở app là vào thẳng bản của chủ app, không hỏi mã (máy mượn thì bỏ dấu)</label>
   <p class="loi" id="ql-khoa-loi" aria-live="polite"></p>
   <div class="hang"><button type="button" class="nut" id="ql-khoa-dong">Đóng</button><button type="submit" class="nut chinh" id="ql-khoa-mo">Mở</button></div>
 </form></dialog>
@@ -185,7 +186,7 @@ function taiDs(m){return layUrl().then(function(u){
 function moKhoa(){
   var m=doc(K.ma);
   if(m){ma=m;moQl();return}
-  $('ql-ma').value='';$('ql-nho').checked=false;$('ql-khoa-loi').textContent='';
+  $('ql-ma').value='';$('ql-nho').checked=true;$('ql-khoa-loi').textContent='';
   try{$('ql-khoa').showModal()}catch(e){$('ql-khoa').setAttribute('open','')}
   setTimeout(function(){$('ql-ma').focus()},50);
 }
@@ -223,7 +224,7 @@ function moQl(){
   try{var cu=JSON.parse(doc(K.dl)||'null');if(cu&&cu.dang_ky)D=cu}catch(e){}
   hienQl();taiLai();
 }
-$('ql-dong').addEventListener('click',function(){$('ql').hidden=true;document.body.style.overflow=''});
+$('ql-dong').addEventListener('click',function(){$('ql').hidden=true;document.body.style.overflow='';try{sessionStorage.setItem('ql-ve-app','1')}catch(e){}});
 $('ql-xoa').addEventListener('click',function(){
   ghi(K.ma,null);ghi(K.dl,null);ma='';D={dang_ky:[],su_dung:[],luc:''};ds=[];
   $('ql').hidden=true;document.body.style.overflow='';nutDau();
@@ -348,7 +349,10 @@ document.querySelectorAll('#ql th[data-k]').forEach(function(th){th.addEventList
 ['ql-tim','ql-l-tinh','ql-l-mon','ql-l-tt','ql-l-dung'].forEach(function(id){$(id).addEventListener('input',veDs)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('ql').hidden&&!$('ql-hop').open){$('ql-dong').click()}});
 
-ganLogo();nutDau();theoDuoi();
+ganLogo();nutDau();
+// Máy của chủ app (đã nhớ mã): mở app là vào thẳng bản chủ app. Bấm "Về app" thì lần mở lại trong cùng phiên ở bản Thầy Cô.
+var daVeApp=false;try{daVeApp=sessionStorage.getItem('ql-ve-app')==='1'}catch(e){}
+if(location.hash==='#quan-ly')theoDuoi();else if(doc(K.ma)&&!daVeApp)moKhoa();
 })();
 </script>
 """

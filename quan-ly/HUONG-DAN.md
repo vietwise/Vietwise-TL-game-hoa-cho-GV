@@ -6,7 +6,7 @@ Từ 11/12/2026 phần quản lý **nằm ngay trong app Trợ lý Game-học**,
 1. Mở app Trợ lý Game-học (https://vietwise.github.io/Vietwise-TL-game-hoa-cho-GV/ hoặc biểu tượng trên màn hình chính).
 2. Chạm **5 lần liền** vào logo cuốn sách ở đầu app. Hoặc mở địa chỉ app có đuôi `#quan-ly`. Địa chỉ cũ `/quan-ly/` cũng tự chuyển về đây.
 3. Gõ **mã quản lý** (thuộc tính `MA_QUAN_LY` trong Apps Script), bấm **Mở**.
-4. Trên máy của mình, đánh dấu **Nhớ trên máy này**: lần sau app có nút nhỏ **Quản lý** ở đầu trang, bấm là mở. Máy mượn thì đừng đánh dấu. Bấm **Khoá lại** để xoá mã và bản lưu trên máy.
+4. Ô **Nhớ máy này** đã đánh dấu sẵn. Mỗi máy của chị chỉ gõ mã **một lần**: từ đó mở app là vào thẳng bản của chủ app, không hỏi mã. Bấm **Về app** để xem bản Thầy Cô; nút nhỏ **Quản lý** ở đầu app để vào lại. Máy mượn thì bỏ dấu ô này. **Khoá lại** xoá mã và bản lưu trên máy.
 
 Máy nào đã nhớ mã ở app quản lý cũ (cùng trình duyệt) thì mở thẳng, không phải gõ lại.
 
