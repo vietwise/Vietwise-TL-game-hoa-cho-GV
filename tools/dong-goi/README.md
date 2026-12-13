@@ -34,3 +34,6 @@ Máy chạy sau proxy (như phiên Claude trên mây): script tự dùng `HTTPS_
 
 ## Chưa kiểm chứng
 Tài khoản Claude miễn phí có tải Skill lên được không; giọng đọc thật trên thiết bị thật; nút "Giao việc cho Trợ lý" khi chạy trong Claude thật.
+
+## Tạo game ngay trong app (không cần cài Skill)
+`tao_game_app.py` (do `dung_trang_dau.py` gọi) chèn phần **Tạo game ngay trong app** vào thẻ Giao việc và ghi `tao-game/he-thong.json` (lời dặn cho Claude: SKILL.md, references, ví dụ) cùng `tao-game/khuon.json` (trình chơi và ảnh). App gửi phiếu và ảnh tới máy tạo game `may-chu/tao-game-worker.js` (Cloudflare Worker giữ khóa Claude Console), nhận JSON, tự dựng trang chơi và lưu vào Game của tôi. Phần này chỉ hiện khi `phien-ban.json` có `tao_game`. Cài đặt: `may-chu/HUONG-DAN-CAI.md`.
