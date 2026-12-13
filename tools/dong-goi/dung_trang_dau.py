@@ -14,6 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from quan_ly_chu_app import QL_CSS, QL_HTML, QL_JS  # noqa: E402
+from tao_game_app import TG_CSS, TG_HTML, TG_JS, ghi_tep  # noqa: E402
 
 
 def anh_rong():
@@ -293,6 +294,10 @@ JS = r'''
     ds.unshift({url:m[0],ten:document.getElementById('kq-ten').value.trim(),ngay:homNay()});luu();ve();
     document.getElementById('kq-link').value='';document.getElementById('kq-ten').value='';
   });
+  // Cho phần Tạo game trong app lưu và mở game vừa tạo
+  window.gamehocLuuTep=function(ten,html,cb){var g={id:Date.now(),ten:ten,ngay:homNay(),html:html};
+    giaoDich('readwrite',function(st){return st.put(g)},function(ok){napTep(ve);cb&&cb(ok?g.id:null)})};
+  window.gamehocMoTep=function(id){moTep({id:id})};
   ve();napTep(ve);
 })();
 </script>
@@ -355,8 +360,8 @@ DK_JS = r"""
   function gui(url,o){return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(r){return r.json()})
     .catch(function(){return fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(){return{ok:true,mu:true}})})}
   function soGame(cb){var n=0;try{n=(JSON.parse(doc('gamehoc-ket-qua')||'[]')||[]).length}catch(e){}
-    try{var rq=indexedDB.open('gamehoc-tep',1);rq.onupgradeneeded=function(){try{rq.result.createObjectStore('tep',{keyPath:'id'})}catch(e){}};
-      rq.onsuccess=function(){try{var d=rq.result,c=d.transaction('tep','readonly').objectStore('tep').count();c.onsuccess=function(){cb(n+c.result);d.close()};c.onerror=function(){cb(n)}}catch(e){cb(n)}};rq.onerror=function(){cb(n)}}catch(e){cb(n)}}
+    try{var rq=indexedDB.open('gamehoc-tep',1);rq.onupgradeneeded=function(){try{rq.result.createObjectStore('game',{keyPath:'id'})}catch(e){}};
+      rq.onsuccess=function(){try{var d=rq.result,c=d.transaction('game','readonly').objectStore('game').count();c.onsuccess=function(){cb(n+c.result);d.close()};c.onerror=function(){cb(n)}}catch(e){cb(n)}};rq.onerror=function(){cb(n)}}catch(e){cb(n)}}
   function daXong(){var t=doc(K.dk);if(!t)return;$('dk-xong').textContent='Thầy Cô đã đăng ký ngày '+t+'. Cảm ơn Thầy Cô! Muốn sửa thông tin thì điền lại và gửi.';$('dk-xong').hidden=false;$('dk-moi').hidden=true}
   function bat(url){
     $('dang-ky').hidden=false;$('dk-sd').checked=doc(K.sd)!=='0';daXong();
@@ -393,7 +398,7 @@ def dung(goi):
         return ('<img class="ti" src="data:image/webp;base64,%s" alt="">' % base64.b64encode(open(p, 'rb').read()).decode()) if os.path.exists(p) else ''
     s = thay(s, '<meta name="viewport" content="width=device-width, initial-scale=1">', HEAD)
     s = thay(s, '<title>Trợ lý Game-học: Phiếu giao việc cho Thầy Cô</title>', '<title>Trợ lý Game-học cho Thầy Cô</title>')
-    s = thay(s, '</style>\n</head>', CSS + DK_CSS + QL_CSS + '</style>\n</head>')
+    s = thay(s, '</style>\n</head>', CSS + DK_CSS + QL_CSS + TG_CSS + '</style>\n</head>')
     s = thay(s, '\n<header>', '\n' + BAR + '<header>')
     s = thay(s, '<span class="nobreak"><b>4-Cai-Skill/game-hoc-vietwise.zip</b></span> trong gói này.',
              '<a class="nobreak" href="tai-ve/game-hoc-vietwise.zip" download><b>game-hoc-vietwise.zip</b></a> (bấm để tải về máy).')
@@ -408,7 +413,8 @@ def dung(goi):
     s = thay(s, '          <li><span class="ic" aria-hidden="true">📽️</span>', '          <li><span class="ic" aria-hidden="true">📽️</span>')
     s = thay(s, '<section class="panel on" id="p-phieu" role="tabpanel" aria-labelledby="t-phieu">\n', '<section class="panel on" id="p-phieu" role="tabpanel" aria-labelledby="t-phieu">\n' + DK_MOI)
     s = thay(s, '\n</main>', TAB + DK + THE + '\n</main>')
-    s = thay(s, '</body>', JS + DK_JS + QL_HTML + QL_JS + '</body>')
+    s = thay(s, '  <div class="card">\n    <h3>Tin nhắn sẽ gửi cho trợ lý</h3>', TG_HTML + '  <div class="card">\n    <h3 id="tg-cach-khac">Tin nhắn sẽ gửi cho trợ lý</h3>')
+    s = thay(s, '</body>', JS + DK_JS + QL_HTML + QL_JS + TG_JS + '</body>')
     open(REPO + '/index.html', 'w', encoding='utf-8').write(s)
 
     if os.path.isdir(REPO + '/choi-thu'):
@@ -416,7 +422,8 @@ def dung(goi):
     shutil.copytree(goi + '/3-Game-mau', REPO + '/choi-thu')
     os.makedirs(REPO + '/tai-ve', exist_ok=True)
     shutil.copy(goi + '/4-Cai-Skill/game-hoc-vietwise.zip', REPO + '/tai-ve/game-hoc-vietwise.zip')
-    print('dung_trang_dau: index.html, choi-thu/, tai-ve/')
+    ghi_tep(REPO)
+    print('dung_trang_dau: index.html, choi-thu/, tai-ve/, tao-game/')
 
 
 if __name__ == '__main__':

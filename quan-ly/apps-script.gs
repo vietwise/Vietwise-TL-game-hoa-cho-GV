@@ -15,11 +15,16 @@
  * Dòng @OnlyCurrentDoc ở đầu tệp giới hạn quyền chỉ trong Sheet này (Google không chặn
  * như khi xin quyền mọi bảng tính). Đừng xoá dòng đó.
  * Sửa mã sau này: Triển khai > Quản lý bản triển khai > bút chì > Phiên bản mới (giữ nguyên URL).
+ * Ghi nhật ký Tạo game (máy tạo game trên Cloudflare, may-chu/tao-game-worker.js): thêm thuộc tính
+ * KHOA_TAO_GAME (một chuỗi dài ngẫu nhiên), đặt cùng giá trị vào biến KHOA_SO của máy tạo game.
+ * Mỗi lần Thầy Cô tạo hoặc sửa game, Sheet có thêm một dòng ở trang TaoGame (không có ảnh, không có nội dung game).
  */
 
 var TAB_DK = 'DangKy';
 var TAB_SD = 'SuDung';
 var COT_DK = ['ma_may', 'ngay_dang_ky', 'ho_ten', 'truong', 'tinh', 'mon', 'cap', 'lien_he', 'dong_y', 'cap_nhat', 'trang_thai', 'ghi_chu'];
+var TAB_TG = 'TaoGame';
+var COT_TG = ['luc', 'ma_may', 'kieu', 'loai', 'mon', 'lop', 'so_anh', 'mo_hinh', 'token_vao', 'token_ra', 'usd_uoc_tinh', 'ket_qua'];
 var COT_SD = ['ma_may', 'lan_dau', 'lan_cuoi', 'so_lan_mo', 'so_ngay_dung', 'so_game_luu', 'phien_ban', 'thiet_bi', 'ngay_cuoi_dem'];
 
 function bang_(ten, cot) {
@@ -75,6 +80,13 @@ function doPost(e) {
       } else {
         s2.appendRow([d.ma_may, hom, hom, 1, 1, game, an_(d.phien_ban, 12), an_(d.thiet_bi, 20), homNay]);
       }
+      return ra_({ ok: true });
+    }
+    if (d.viec === 'tao_game') {
+      var khoa = PropertiesService.getScriptProperties().getProperty('KHOA_TAO_GAME');
+      if (!khoa || khoa.length < 16 || String(d.khoa || '') !== khoa) return ra_({ ok: false });
+      bang_(TAB_TG, COT_TG).appendRow([hom, an_(d.ma_may, 40), an_(d.kieu, 8), an_(d.loai, 16), an_(d.mon, 60), an_(d.lop, 4),
+        +d.so_anh || 0, an_(d.mo_hinh, 40), +d.token_vao || 0, +d.token_ra || 0, +d.usd || 0, an_(d.ket_qua, 30)]);
       return ra_({ ok: true });
     }
     if (d.viec === 'ghi_chu') {
