@@ -15,6 +15,7 @@
  *   MUC_NGHI           mặc định medium (low, medium, high)
  *   BAT                đặt 0 để tạm tắt tạo game (app quay về cách dán vào Claude)
  *   NGUON_CHO_PHEP     mặc định https://vietwise.github.io (địa chỉ app được gọi máy này, cách nhau dấu phẩy)
+ *   TY_GIA             mặc định 26000 (đồng cho 1 USD), để app hiện "Vietwise tài trợ khoảng ... đồng"
  *   SO_THAY_CO, KHOA_SO  (không bắt buộc) địa chỉ /exec của Sổ Thầy Cô và khóa KHOA_TAO_GAME, để ghi mỗi lần tạo game vào Sheet
  */
 
@@ -143,7 +144,7 @@ export default {
     }
 
     // Giới hạn chống lạm dụng (Thầy Cô dùng miễn phí, Vietwise trả phí Claude)
-    const kMay = 'may:' + maMay + ':' + ngay, kNgay = 'ngay:' + ngay, kThang = 'thang:' + thang;
+    const kMay = 'may:' + maMay + ':' + ngay, kNgay = 'ngay:' + ngay, kThang = 'thang:' + thang, kGameThang = 'game:' + thang;
     const [dMay, dNgay, cThang] = await Promise.all([KV.get(kMay), KV.get(kNgay), KV.get(kThang)]);
     const nMay = soNguyen(dMay, 0), nNgay = soNguyen(dNgay, 0), usdThang = Number(cThang || 0);
     if (nMay >= gioiMay) return traLoi({ ok: false, het: true, con_lai: 0, loi: 'Hôm nay máy này đã tạo đủ ' + gioiMay + ' game. Mai Thầy Cô tạo tiếp nhé, hoặc dùng cách dán phiếu vào Claude ở bên dưới.' }, cors, 429);
@@ -183,6 +184,8 @@ export default {
     const lam = async () => {
       let song = setInterval(() => viet({ song: 1 }), 15000);
       let text = '', vao = 0, ghiCache = 0, docCache = 0, ra = 0, dung = '', ketQua = 'loi', guiLuc = 0;
+      const gia = GIA[moHinh] || GIA['claude-opus-5-5'];
+      const tinhUsd = () => (vao * gia[0] + ra * gia[1] + docCache * gia[2] + ghiCache * gia[3]) / 1e6;
       try {
         viet({ buoc: 'doc', con_lai: conLai });
         const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: dau, body: JSON.stringify(than) });
@@ -226,7 +229,9 @@ export default {
         if (!g) { ketQua = 'json-hong'; viet({ ok: false, loi: 'Trợ lý trả về chưa đúng khuôn game. Thầy Cô bấm tạo lại nhé.' }); return; }
         if (g.loi && !g.loai) { ketQua = 'gv-can-sua'; viet({ ok: false, loi: chu(g.loi, 400) }); return; }
         ketQua = 'ok';
-        viet({ ok: true, xong: true, game: g, con_lai: conLai });
+        const usdNay = tinhUsd(), tyGia = Number(env.TY_GIA || 26000);
+        viet({ ok: true, xong: true, game: g, con_lai: conLai, chi_phi_usd: +usdNay.toFixed(3), chi_phi_dong: Math.round(usdNay * tyGia / 100) * 100,
+          thang_game: soNguyen(await KV.get(kGameThang), 0) + 1, thang_usd: +(Number((await KV.get(kThang)) || 0) + usdNay).toFixed(2) });
       } catch (err) {
         console.log('lỗi máy tạo game', String(err && err.stack || err));
         ketQua = 'loi-may';
@@ -234,8 +239,8 @@ export default {
       } finally {
         clearInterval(song);
         await w.close().catch(() => {});
-        const gia = GIA[moHinh] || GIA['claude-opus-5-5'];
-        const usd = (vao * gia[0] + ra * gia[1] + docCache * gia[2] + ghiCache * gia[3]) / 1e6;
+        const usd = tinhUsd();
+        if (ketQua === 'ok') await KV.put(kGameThang, String(soNguyen(await KV.get(kGameThang), 0) + 1), { expirationTtl: 40 * 86400 });
         if (usd > 0) {
           const cu = Number((await KV.get(kThang)) || 0);
           await KV.put(kThang, (cu + usd).toFixed(4), { expirationTtl: 40 * 86400 });
